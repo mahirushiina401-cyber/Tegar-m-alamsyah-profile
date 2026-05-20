@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tegar Profile</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0a0a0a;
+      color: white;
+      padding: 20px;
+    }
+    .card {
+      max-width: 800px;
+      margin: auto;
+      background: #18181b;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.05);
+    }
+    img {
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      margin: auto;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+    }
+    input, textarea {
+      background: #27272a;
+      color: white;
+    }
+    button {
+      background: white;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img id="avatarPreview" src="" alt="profile">
+    <input type="file" id="avatarInput" class="hidden">
+
+    <h1 id="nameText">Tegar</h1>
+    <p id="titleText">Student • Future Scholar</p>
+    <p id="bioText">Tulis bio kamu di sini.</p>
+
+    <audio id="audioPlayer" controls class="hidden"></audio>
+
+    <div id="adminLogin">
+      <input type="password" id="password" placeholder="Admin password">
+      <button onclick="login()">Login</button>
+    </div>
+
+    <div id="editor" class="hidden">
+      <input id="nameInput" placeholder="Nama">
+      <input id="titleInput" placeholder="Title">
+      <textarea id="bioInput" placeholder="Bio"></textarea>
+      <input id="musicInput" placeholder="Link MP3">
+      <button onclick="document.getElementById('avatarInput').click()">Upload Foto</button>
+      <button onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD = "Shiina123";
+
+    function login() {
+      const pass = document.getElementById("password").value;
+      if (pass === PASSWORD) {
+        document.getElementById("editor").classList.remove("hidden");
+        alert("Login berhasil");
+      } else {
+        alert("Password salah");
+      }
+    }
+
+    function saveProfile() {
+      const data = {
+        name: nameInput.value,
+        title: titleInput.value,
+        bio: bioInput.value,
+        avatar: avatarPreview.src,
+        music: musicInput.value
+      };
+
+      localStorage.setItem("profileData", JSON.stringify(data));
+      loadProfile();
+      alert("Tersimpan");
+    }
+
+    function loadProfile() {
+      const data = JSON.parse(localStorage.getItem("profileData"));
+      if (!data) return;
+
+      nameText.innerText = data.name;
+      titleText.innerText = data.title;
+      bioText.innerText = data.bio;
+
+      nameInput.value = data.name;
+      titleInput.value = data.title;
+      bioInput.value = data.bio;
+      musicInput.value = data.music;
+
+      if (data.avatar) avatarPreview.src = data.avatar;
+
+      if (data.music) {
+        audioPlayer.src = data.music;
+        audioPlayer.classList.remove("hidden");
+      }
+    }
+
+    avatarInput.addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function() {
+        avatarPreview.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
